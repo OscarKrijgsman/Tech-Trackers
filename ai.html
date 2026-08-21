@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Tracker - AI Company & Industry News</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background-color: #0d1117;
+            color: #c9d1d9;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 1px solid #30363d;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #58a6ff;
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #8b949e;
+            font-size: 0.95rem;
+        }
+
+        .filters {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 200px;
+            padding: 10px 14px;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            background-color: #161b22;
+            color: #c9d1d9;
+            font-size: 0.95rem;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: #58a6ff;
+        }
+
+        .source-filter {
+            padding: 10px 14px;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            background-color: #161b22;
+            color: #c9d1d9;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+
+        .source-filter:focus {
+            outline: none;
+            border-color: #58a6ff;
+        }
+
+        .refresh-btn {
+            padding: 10px 20px;
+            border: 1px solid #238636;
+            border-radius: 6px;
+            background-color: #238636;
+            color: #ffffff;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .refresh-btn:hover {
+            background-color: #2ea043;
+        }
+
+        .refresh-btn:disabled {
+            background-color: #21262d;
+            border-color: #30363d;
+            color: #8b949e;
+            cursor: not-allowed;
+        }
+
+        .status {
+            text-align: center;
+            padding: 40px;
+            color: #8b949e;
+        }
+
+        .status.error {
+            color: #f85149;
+        }
+
+        .article-list {
+            list-style: none;
+        }
+
+        .article-item {
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            background-color: #161b22;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+
+        .article-item:hover {
+            border-color: #58a6ff;
+            background-color: #1c2128;
+        }
+
+        .article-link {
+            display: block;
+            padding: 16px;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .article-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .article-title {
+            color: #58a6ff;
+            font-size: 1.1rem;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .article-item:hover .article-title {
+            text-decoration: underline;
+        }
+
+        .article-source {
+            flex-shrink: 0;
+            padding: 4px 10px;
+            background-color: #30363d;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            color: #8b949e;
+            white-space: nowrap;
+        }
+
+        .article-description {
+            color: #8b949e;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .article-date {
+            color: #6e7681;
+            font-size: 0.8rem;
+        }
+
+        .stats {
+            text-align: center;
+            padding: 15px;
+            color: #6e7681;
+            font-size: 0.85rem;
+            border-top: 1px solid #30363d;
+            margin-top: 20px;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #30363d;
+            border-top-color: #58a6ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            color: #8b949e;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #6e7681;
+            font-size: 0.8rem;
+            border-top: 1px solid #30363d;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>AI Tracker</h1>
+            <p class="subtitle">AI Company & Industry News Feed</p>
+        </header>
+
+        <div class="filters">
+            <input type="text" class="search-box" id="searchInput" placeholder="Search articles...">
+            <select class="source-filter" id="sourceFilter">
+                <option value="">All Sources</option>
+            </select>
+            <button class="refresh-btn" id="refreshBtn">Refresh</button>
+        </div>
+
+        <div id="status" class="status">
+            <span class="loading-spinner"></span>Loading feeds...
+        </div>
+
+        <ul class="article-list" id="articleList"></ul>
+
+        <div id="stats" class="stats" style="display: none;"></div>
+
+        <footer>
+            <p>Data fetched from public RSS feeds via rss2json.com</p>
+        </footer>
+    </div>
+
+    <script>
+        // Using rss2json.com API (free tier: 10,000 requests/day)
+        const RSS2JSON_API = 'https://api.rss2json.com/v1/api.json?rss_url=';
+
+        // Fallback CORS proxies if rss2json fails
+        const CORS_PROXIES = [
+            'https://api.allorigins.win/raw?url=',
+            'https://corsproxy.io/?'
+        ];
+
+        const RSS_FEEDS = [
+            { name: 'OpenAI', url: 'https://openai.com/news/rss.xml', region: 'Company' },
+            { name: 'Anthropic', url: 'https://tim-hilde.github.io/anthropic-rss/rss.xml', region: 'Company' },
+            { name: 'Google DeepMind', url: 'https://deepmind.google/blog/rss.xml', region: 'Company' },
+            { name: 'Google AI', url: 'https://blog.google/innovation-and-ai/technology/ai/rss/', region: 'Company' },
+            { name: 'TechCrunch AI', url: 'https://techcrunch.com/category/artificial-intelligence/feed/', region: 'Industry' },
+            { name: 'VentureBeat AI', url: 'https://venturebeat.com/category/ai/feed', region: 'Industry' },
+            { name: 'The Verge AI', url: 'https://www.theverge.com/rss/ai-artificial-intelligence/index.xml', region: 'Industry' },
+            { name: 'MIT Tech Review AI', url: 'https://www.technologyreview.com/topic/artificial-intelligence/feed', region: 'Industry' },
+            { name: 'Ars Technica AI', url: 'https://arstechnica.com/ai/feed/', region: 'Industry' },
+            { name: 'Wired AI', url: 'https://www.wired.com/feed/tag/ai/latest/rss', region: 'Industry' }
+        ];
+
+        let allArticles = [];
+        let sources = new Set();
+
+        // Primary method: Use rss2json.com API
+        async function fetchViaRss2Json(feed) {
+            const response = await fetch(RSS2JSON_API + encodeURIComponent(feed.url));
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const data = await response.json();
+
+            if (data.status !== 'ok') throw new Error(data.message || 'RSS2JSON error');
+
+            return data.items.map(item => ({
+                title: item.title || '',
+                link: item.link || '',
+                description: stripHtml(item.description || ''),
+                pubDate: item.pubDate ? new Date(item.pubDate) : new Date(0),
+                source: feed.name,
+                region: feed.region
+            })).filter(a => a.title && a.link);
+        }
+
+        // Fallback method: Use CORS proxy with XML parsing
+        async function fetchViaCorsProxy(feed) {
+            for (const proxy of CORS_PROXIES) {
+                try {
+                    const response = await fetch(proxy + encodeURIComponent(feed.url));
+                    if (!response.ok) continue;
+                    const text = await response.text();
+                    const articles = parseFeedXml(text, feed);
+                    if (articles.length > 0) return articles;
+                } catch (e) {
+                    continue;
+                }
+            }
+            throw new Error('All CORS proxies failed');
+        }
+
+        async function fetchFeed(feed) {
+            try {
+                // Try rss2json first
+                return await fetchViaRss2Json(feed);
+            } catch (error) {
+                console.warn(`rss2json failed for ${feed.name}, trying CORS proxy...`);
+                try {
+                    return await fetchViaCorsProxy(feed);
+                } catch (e) {
+                    console.error(`All methods failed for ${feed.name}:`, e);
+                    return [];
+                }
+            }
+        }
+
+        function parseFeedXml(xmlText, feed) {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(xmlText, 'text/xml');
+            const articles = [];
+
+            // Try RSS format first
+            let items = doc.querySelectorAll('item');
+
+            // Try Atom format if no RSS items found
+            if (items.length === 0) {
+                items = doc.querySelectorAll('entry');
+            }
+
+            items.forEach(item => {
+                const title = item.querySelector('title')?.textContent?.trim() || '';
+                const link = item.querySelector('link')?.textContent?.trim() ||
+                             item.querySelector('link')?.getAttribute('href') || '';
+                const description = item.querySelector('description')?.textContent?.trim() ||
+                                   item.querySelector('summary')?.textContent?.trim() ||
+                                   item.querySelector('content')?.textContent?.trim() || '';
+                const pubDate = item.querySelector('pubDate')?.textContent ||
+                               item.querySelector('published')?.textContent ||
+                               item.querySelector('updated')?.textContent || '';
+
+                if (title && link) {
+                    articles.push({
+                        title: decodeHtmlEntities(title),
+                        link: link,
+                        description: stripHtml(decodeHtmlEntities(description)),
+                        pubDate: pubDate ? new Date(pubDate) : new Date(0),
+                        source: feed.name,
+                        region: feed.region
+                    });
+                }
+            });
+
+            return articles;
+        }
+
+        function decodeHtmlEntities(text) {
+            const textarea = document.createElement('textarea');
+            textarea.innerHTML = text;
+            return textarea.value;
+        }
+
+        function stripHtml(html) {
+            const div = document.createElement('div');
+            div.innerHTML = html;
+            return div.textContent || div.innerText || '';
+        }
+
+        function deduplicateByUrl(articles) {
+            const seen = new Map();
+            return articles.filter(article => {
+                const normalizedUrl = article.link.replace(/\/$/, '').toLowerCase();
+                if (seen.has(normalizedUrl)) {
+                    return false;
+                }
+                seen.set(normalizedUrl, true);
+                return true;
+            });
+        }
+
+        function formatDate(date) {
+            if (!date || isNaN(date.getTime()) || date.getTime() === 0) {
+                return '';
+            }
+            const now = new Date();
+            const diff = now - date;
+            const hours = Math.floor(diff / (1000 * 60 * 60));
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+
+            if (hours < 1) return 'Just now';
+            if (hours < 24) return `${hours}h ago`;
+            if (days < 7) return `${days}d ago`;
+
+            return date.toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                year: date.getFullYear() !== now.getFullYear() ? 'numeric' : undefined
+            });
+        }
+
+        function renderArticles(articles) {
+            const list = document.getElementById('articleList');
+            const statsEl = document.getElementById('stats');
+
+            if (articles.length === 0) {
+                list.innerHTML = '<div class="no-results">No articles found matching your criteria.</div>';
+                statsEl.style.display = 'none';
+                return;
+            }
+
+            list.innerHTML = articles.map(article => `
+                <li class="article-item">
+                    <a href="${escapeHtml(article.link)}" target="_blank" rel="noopener noreferrer" class="article-link">
+                        <div class="article-header">
+                            <h2 class="article-title">${escapeHtml(article.title)}</h2>
+                            <span class="article-source">${escapeHtml(article.source)}</span>
+                        </div>
+                        ${article.description ? `<p class="article-description">${escapeHtml(article.description.slice(0, 300))}${article.description.length > 300 ? '...' : ''}</p>` : ''}
+                        <span class="article-date">${formatDate(article.pubDate)}</span>
+                    </a>
+                </li>
+            `).join('');
+
+            statsEl.textContent = `Showing ${articles.length} of ${allArticles.length} articles from ${sources.size} sources`;
+            statsEl.style.display = 'block';
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function filterArticles() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const sourceFilter = document.getElementById('sourceFilter').value;
+
+            let filtered = allArticles;
+
+            if (sourceFilter) {
+                filtered = filtered.filter(a => a.source === sourceFilter);
+            }
+
+            if (searchTerm) {
+                filtered = filtered.filter(a =>
+                    a.title.toLowerCase().includes(searchTerm) ||
+                    a.description.toLowerCase().includes(searchTerm)
+                );
+            }
+
+            renderArticles(filtered);
+        }
+
+        function populateSourceFilter() {
+            const select = document.getElementById('sourceFilter');
+            select.innerHTML = '<option value="">All Sources</option>';
+
+            Array.from(sources).sort().forEach(source => {
+                const option = document.createElement('option');
+                option.value = source;
+                option.textContent = source;
+                select.appendChild(option);
+            });
+        }
+
+        async function loadAllFeeds() {
+            const statusEl = document.getElementById('status');
+            const refreshBtn = document.getElementById('refreshBtn');
+
+            statusEl.innerHTML = '<span class="loading-spinner"></span>Loading feeds...';
+            statusEl.style.display = 'block';
+            statusEl.className = 'status';
+            refreshBtn.disabled = true;
+
+            try {
+                const results = await Promise.allSettled(
+                    RSS_FEEDS.map(feed => fetchFeed(feed))
+                );
+
+                allArticles = [];
+                sources.clear();
+
+                results.forEach(result => {
+                    if (result.status === 'fulfilled' && result.value.length > 0) {
+                        allArticles.push(...result.value);
+                        result.value.forEach(a => sources.add(a.source));
+                    }
+                });
+
+                allArticles = deduplicateByUrl(allArticles);
+                allArticles.sort((a, b) => b.pubDate - a.pubDate);
+
+                populateSourceFilter();
+
+                if (allArticles.length > 0) {
+                    statusEl.style.display = 'none';
+                    filterArticles();
+                } else {
+                    statusEl.textContent = 'No articles could be loaded. Please try refreshing.';
+                    statusEl.className = 'status error';
+                }
+            } catch (error) {
+                statusEl.textContent = 'Error loading feeds. Please try again.';
+                statusEl.className = 'status error';
+                console.error('Error:', error);
+            } finally {
+                refreshBtn.disabled = false;
+            }
+        }
+
+        // Event listeners
+        document.getElementById('searchInput').addEventListener('input', filterArticles);
+        document.getElementById('sourceFilter').addEventListener('change', filterArticles);
+        document.getElementById('refreshBtn').addEventListener('click', loadAllFeeds);
+
+        // Initial load
+        loadAllFeeds();
+    </script>
+</body>
+</html>
